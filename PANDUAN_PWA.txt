@@ -1,0 +1,2 @@
+UPLOAD SEMUA FILE DALAM FOLDER INI KE ROOT GITHUB PAGES.
+Baca PANDUAN_SMART_MONITORING_KITCHEN.txt untuk langkah lengkap, pengaturan broker, dan pemasangan PWA.

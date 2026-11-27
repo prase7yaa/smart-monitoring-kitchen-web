@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SMART MONITORING KITCHEN</title>
+<style>
+:root{--bg:#0b1220;--panel:#131f33;--panel2:#182740;--line:#263751;--text:#edf4ff;--muted:#91a4bf;--cyan:#38bdf8;--green:#34d399;--red:#fb7185;--amber:#fbbf24;--blue:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#173052 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1100px;margin:auto;padding:24px 18px 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#0ea5e9,#2563eb);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 28px #0ea5e933}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:800}.brand h1{font-size:clamp(20px,4vw,28px);margin:3px 0 0}.connection{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#111d30;padding:9px 13px;border-radius:30px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.hero{background:linear-gradient(120deg,#142b47,#17243a 65%,#1b2c45);border:1px solid #2c4565;border-radius:22px;padding:22px;margin-bottom:17px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.hero small{color:#a9bdd7;letter-spacing:1.5px;font-weight:700}.hero h2{font-size:clamp(25px,5vw,38px);margin:8px 0}.hero p{margin:0;color:#a9bdd7;font-size:13px}.status{padding:10px 17px;border-radius:12px;font-size:13px;font-weight:900;letter-spacing:.7px;background:#123d31;color:#6ee7b7;border:1px solid #23785d}.status.warn{background:#493516;color:#fcd34d;border-color:#8a6421}.status.danger{background:#4b1d2a;color:#fda4af;border-color:#92384e}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.card{background:linear-gradient(145deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;box-shadow:0 10px 30px #00000018}.card.wide{grid-column:1/-1}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.label{color:var(--muted);font-size:12px;font-weight:800;letter-spacing:1.2px}.ico{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:#1c3552;font-size:19px}.gasvalue{font-size:clamp(36px,8vw,54px);font-weight:850;letter-spacing:-2px;margin:13px 0 0}.unit{font-size:14px;color:var(--muted);letter-spacing:0}.sub{color:var(--muted);font-size:12px;margin-top:5px}.meter{height:9px;border-radius:20px;background:#26364d;margin-top:17px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#34d399,#fbbf24,#fb7185);border-radius:20px;transition:width .4s}.state{font-size:21px;font-weight:800;margin-top:16px}.pill{display:inline-flex;align-items:center;gap:7px;border-radius:30px;padding:7px 11px;font-size:12px;font-weight:800;background:#203047;color:#c6d5e8;margin-top:10px}.pill.on{background:#123d31;color:#6ee7b7}.pill.off{background:#293548;color:#a9b7ca}.pill.alert{background:#4b1d2a;color:#fda4af}.muted{color:var(--muted)}.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:18px;padding:0 3px}.tiny{font-size:11px;color:var(--muted)}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card.gas{grid-column:span 2}.card.wide{grid-column:span 3}}@media(max-width:420px){.wrap{padding:17px 12px 28px}.card{padding:15px}.grid{gap:10px}.state{font-size:18px}}
+
+/* ---- Tombol & panel "Tentang Project" ---- */
+.infobtn{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#111d30;color:var(--text);padding:9px 15px;border-radius:30px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+.infobtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.modal-overlay{display:none;position:fixed;inset:0;background:#05080fcc;backdrop-filter:blur(3px);z-index:50;padding:18px;overflow-y:auto}
+.modal-overlay.show{display:flex;justify-content:center;align-items:flex-start}
+.modal-box{background:linear-gradient(160deg,var(--panel),#0e1726);border:1px solid var(--line);border-radius:20px;max-width:780px;width:100%;margin:20px auto;box-shadow:0 20px 60px #000a}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:20px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);border-radius:20px 20px 0 0}
+.modal-head h2{margin:0;font-size:19px}
+.modal-close{background:#1c3552;color:var(--text);border:none;width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer}
+.modal-close:hover{background:#2a4467}
+.modal-body{padding:22px}
+.modal-body p{color:#c7d4e8;font-size:13.5px;line-height:1.6;margin:0 0 14px}
+.modal-body h3{font-size:14px;letter-spacing:.5px;color:var(--cyan);margin:26px 0 12px;border-top:1px solid var(--line);padding-top:20px}
+.modal-body h3:first-of-type{border-top:none;padding-top:0;margin-top:4px}
+.mockup-img{width:100%;border-radius:14px;border:1px solid var(--line);display:block;margin-bottom:6px}
+.img-caption{text-align:center;color:var(--muted);font-size:11.5px;margin-bottom:10px}
+.comp-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:620px){.comp-grid{grid-template-columns:1fr 1fr}}
+.comp-card{background:#101a2b;border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.comp-card .chead{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.comp-card .cico{font-size:18px}
+.comp-card .cname{font-weight:800;font-size:13px}
+.comp-card .cpin{display:inline-block;margin-top:2px;font-size:10.5px;color:var(--muted);background:#1c2c45;border-radius:6px;padding:1px 7px}
+.comp-card p{font-size:12px;color:#aebcd4;margin:6px 0 0;line-height:1.5}
+.info-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+.info-table th,.info-table td{border:1px solid var(--line);padding:8px 9px;text-align:center}
+.info-table th{background:#182740;color:var(--cyan);font-size:11px;letter-spacing:.3px}
+.info-table td:first-child{text-align:left;color:#dfe9fb}
+.info-table tr:nth-child(even) td{background:#101a2b}
+.foot-note{color:var(--muted);font-size:11px;margin-top:14px}
+
+.manual-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.manual-btn{border:1px solid #355171;background:#172b45;color:var(--text);padding:10px 13px;border-radius:11px;font-weight:800;font-size:12px;cursor:pointer}.manual-btn:hover{border-color:var(--cyan);color:var(--cyan)}.manual-btn:disabled{opacity:.45;cursor:not-allowed}.manual-note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:9px}.setting-label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin:12px 0 6px}.setting-input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1525;color:var(--text);font:inherit}.setting-help{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}.setting-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.setting-save{border:1px solid #23785d;background:#123d31;color:#a7f3d0;padding:11px 15px;border-radius:10px;font-weight:800;cursor:pointer}.setting-cancel{border:1px solid var(--line);background:#1c2c45;color:var(--text);padding:11px 15px;border-radius:10px;font-weight:800;cursor:pointer}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">🛡️</div><div><div class="eyebrow">IOT • REMOTE MONITORING</div><h1>SMART MONITORING KITCHEN</h1></div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="infobtn" onclick="openSettings()">⚙️ Pengaturan MQTT</button><button class="infobtn" onclick="openInfo()">ℹ️ Tentang Project</button><div class="connection"><span class="dot" id="dot"></span><span id="connection">Menghubungkan...</span></div></div></header>
+<section class="hero"><div><small>SYSTEM OVERVIEW</small><h2>Kitchen Safety Monitor</h2><p>Pemantauan keamanan dapur secara langsung melalui ESP32 dan MQTT</p></div><div id="condition" class="status">MEMUAT DATA</div></section>
+<section class="grid">
+<article class="card gas"><div class="cardhead"><span class="label">GAS • MQ-5</span><span class="ico">〰️</span></div><div class="gasvalue"><span id="gas">--</span> <span class="unit">ppm</span></div><div class="sub">Estimasi konsentrasi LPG • pembacaan sensor</div><div class="meter"><div class="fill" id="gasbar"></div></div><div class="sub" id="gasnote">Menunggu pembacaan sensor...</div></article>
+<article class="card"><div class="cardhead"><span class="label">KONDISI</span><span class="ico">🚨</span></div><div class="state" id="conditionText">--</div><div class="sub">Status keamanan dapur</div></article>
+<article class="card"><div class="cardhead"><span class="label">OBJEK / ORANG</span><span class="ico">🧍</span></div><div class="state" id="object">--</div><div class="pill off" id="objectPill">● Menunggu sensor</div></article>
+<article class="card"><div class="cardhead"><span class="label">FAN / KIPAS</span><span class="ico">🌀</span></div><div class="state" id="fan">--</div><div class="pill off" id="fanPill">● --</div></article>
+<article class="card"><div class="cardhead"><span class="label">POMPA AIR</span><span class="ico">💧</span></div><div class="state" id="pump">--</div><div class="pill off" id="pumpPill">● --</div></article>
+<article class="card"><div class="cardhead"><span class="label">API / KEBAKARAN</span><span class="ico">🔥</span></div><div class="state" id="flame">--</div><div class="pill off" id="flamePill">● --</div></article>
+<article class="card wide"><div class="cardhead"><span class="label">KONTROL MANUAL / SIMULASI KONDISI</span><span class="tiny" id="manualModeLabel">MODE AUTO</span></div><div class="sub">Kontrol jarak jauh untuk simulasi kondisi. Perintah diteruskan dari aplikasi ke ESP32 melalui broker MQTT.</div><div class="manual-actions"><button class="manual-btn" id="btnAUTO" onclick="sendCommand('AUTO')">AUTO</button><button class="manual-btn" id="btnAMAN" onclick="sendCommand('AMAN')">SIMULASI AMAN</button><button class="manual-btn" id="btnGAS" onclick="sendCommand('GAS_BOCOR')">SIMULASI GAS BOCOR</button><button class="manual-btn" id="btnFIRE" onclick="sendCommand('KEBAKARAN')">SIMULASI KEBAKARAN</button></div><div class="manual-note">Simulasi mengubah kondisi pengendalian aktuator, bukan nilai sensor. Deteksi api/gas nyata tetap diprioritaskan di atas simulasi. Uji terlebih dahulu tanpa beban berbahaya.</div><div class="sub" style="margin-top:10px">Servo: <b id="servoStatus">--</b> &nbsp; • &nbsp; Buzzer: <b id="buzzerStatus">--</b> &nbsp; • &nbsp; Mode: <b id="modeStatus">--</b></div></article>
+<article class="card wide"><div class="cardhead"><span class="label">LIVE SYSTEM INFORMATION</span><span class="tiny">AUTO REFRESH 500 ms</span></div><div class="sub">Broker: <b style="color:#e5efff" id="brokerInfo">broker.emqx.io</b> &nbsp; • &nbsp; Topic: <b style="color:#7dd3fc" id="topicInfo">...</b></div><div class="foot"><span>SMART MONITORING KITCHEN • ESP32 + MQTT</span><span>Update terakhir: <b id="updated">--</b></span></div></article>
+</section></main>
+
+<div class="modal-overlay" id="infoModal" onclick="if(event.target===this)closeInfo()">
+<div class="modal-box">
+  <div class="modal-head"><h2>🛡️ Tentang Project Ini</h2><button class="modal-close" onclick="closeInfo()">✕</button></div>
+  <div class="modal-body">
+    <p>Prototipe Sistem Keamanan dan Monitoring Dapur berbasis ESP32 ini memantau tiga potensi bahaya dapur sekaligus &mdash; <b>kebocoran gas LPG</b>, <b>api/kebakaran</b>, dan <b>keberadaan orang/objek</b> di dekat kompor &mdash; lalu mengendalikan pompa air, kipas ventilasi, servo, dan buzzer secara otomatis. Dashboard ini dilayani langsung oleh ESP32 melalui access point WiFi lokalnya sendiri, jadi tetap bisa diakses meskipun tidak ada router atau koneksi internet sama sekali.</p>
+    <p>Selain melalui dashboard IoT, status utama sistem juga ditampilkan secara langsung pada layar <b>OLED I2C 0.96 inch</b>. Informasi gas (ppm), kondisi keamanan, status pompa, dan status kipas pada OLED menggunakan data sistem yang sama dengan dashboard.</p>
+
+    <img class="mockup-img" src="mockup.jpg" alt="Mockup prototipe Smart Safety Kitchen">
+    <div class="img-caption">Mockup rancangan penempatan sensor &amp; aktuator pada meja dapur prototipe</div>
+
+    <h3>🔧 KOMPONEN YANG DIGUNAKAN &amp; FUNGSINYA</h3>
+    <div class="comp-grid">
+      <div class="comp-card"><div class="chead"><span class="cico">🧠</span><span class="cname">ESP32 Dev Board</span></div><p>Mikrokontroler utama. Membaca semua sensor, menjalankan logika keamanan, mengendalikan seluruh aktuator, sekaligus menghosting WiFi access point dan dashboard web ini secara mandiri.</p></div>
+      <div class="comp-card"><div class="chead"><span class="cico">🔥</span><span class="cname">Flame Sensor (IR)</span><span class="cpin">Pin 27</span></div><p>Mendeteksi radiasi inframerah dari nyala api secara langsung. Polaritasnya dipelajari otomatis saat alat dinyalakan, dan punya filter anti-noise sebelum dianggap kebakaran sungguhan.</p></div>
+      <div class="comp-card"><div class="chead"><span class="cico">〰️</span><span class="cname">Sensor Gas MQ-5</span><span class="cpin">Pin 34</span></div><p>Membaca konsentrasi gas LPG di udara dan mengubahnya menjadi estimasi ppm memakai kurva datasheet &amp; baseline udara bersih yang adaptif &mdash; bisa mendeteksi kebocoran gas walau tidak ada api.</p></div>
+      <div class="comp-card"><div class="chead"><span class="cico">📡</span><span class="cname">Sensor Ultrasonik HC-SR04</span><span class="cpin">Pin 25 / 26</span></div><p>Mengukur jarak benda di depannya untuk mendeteksi keberadaan orang/objek di dekat area kompor (≤ 20&nbsp;cm), misalnya untuk menandai area sedang dipakai.</p></div>
+      <div class="comp-card"><div class="chead"><span class="cico">💧</span><span class="cname">Mini Pompa Air 5V</span><span class="cpin">Pin 32 (via MOSFET)</span></div><p>Aktif otomatis hanya saat kondisi <b>Kebakaran</b>, berfungsi sebagai penyiram air darurat untuk menekan/memadamkan api di tahap awal.</p></div>
+      <div class="comp-card"><div class="chead"><span class="cico">🌀</span><span class="cname">Kipas DC 5V</span><span class="cpin">Pin 33 (via MOSFET)</span></div><p>Membuang asap dan gas dari ruangan. Menyala saat kebakaran, saat gas bocor, maupun selama masa ventilasi setelah api padam.</p></div>
+      <div class="comp-card"><div class="chead"><span class="cico">⚙️</span><span class="cname">Servo Motor</span><span class="cpin">Pin 18</span></div><p>Bergerak ke posisi 90° saat kebakaran terdeteksi (mis. untuk katup/penutup/indikator visual darurat), dan kembali ke 0° saat kondisi aman.</p></div>
+      <div class="comp-card"><div class="chead"><span class="cico">🔔</span><span class="cname">Buzzer Aktif</span><span class="cpin">Pin 19</span></div><p>Alarm bunyi dengan 2 pola berbeda: berkedip cepat saat kebakaran, berkedip lambat saat gas bocor tanpa api &mdash; supaya kedua jenis bahaya mudah dibedakan dari suaranya.</p></div>
+      <div class="comp-card"><div class="chead"><span class="cico">🔌</span><span class="cname">Modul MOSFET Driver (2x)</span></div><p>Menjembatani sinyal GPIO 3.3V ESP32 ke beban pompa &amp; kipas yang butuh arus lebih besar, sekaligus melindungi pin ESP32 dari beban langsung.</p></div>
+      <div class="comp-card"><div class="chead"><span class="cico">➗</span><span class="cname">Pembagi Tegangan</span></div><p>Resistor 1k/2k (ECHO) dan 10k/10k (MQ-5 AO) menurunkan sinyal sensor 5V ke level aman 3.3V sebelum masuk ke pin ESP32.</p></div>
+      <div class="comp-card"><div class="chead"><span class="cico">📶</span><span class="cname">WiFi Access Point Internal</span></div><p>ESP32 membuat jaringan WiFi-nya sendiri (SSID: SMART_KITCHEN_IOT) sehingga dashboard ini bisa dibuka langsung dari HP/laptop tanpa router maupun internet.</p></div>
+      <div class="comp-card"><div class="chead"><span class="cico">🖥️</span><span class="cname">OLED I2C 0.96 Inch (SSD1306)</span><span class="cpin">SDA: GPIO 21 • SCK/SCL: GPIO 22</span></div><p>Layar OLED beresolusi 128×64 piksel untuk menampilkan monitoring lokal secara real-time: nilai estimasi gas LPG (ppm), kondisi AMAN/GAS BOCOR/KEBAKARAN, status POMPA NYALA/MATI, dan FAN NYALA/MATI. Data ditampilkan dari variabel sistem yang sama dengan dashboard IoT. Sambungan daya menggunakan 3V3 dan GND ESP32.</p></div>
+    </div>
+
+    <h3>📋 LOGIKA SISTEM (PRIORITAS: KEBAKARAN &gt; GAS BOCOR &gt; VENTILASI &gt; OBJEK &gt; AMAN)</h3>
+    <table class="info-table">
+      <tr><th>Kondisi</th><th>Pompa 5V</th><th>Kipas DC 5V</th><th>Servo</th><th>Buzzer</th></tr>
+      <tr><td>Api terdeteksi</td><td>ON</td><td>ON</td><td>90°</td><td>Cepat</td></tr>
+      <tr><td>Api padam, gas normal, ventilasi tersisa</td><td>OFF</td><td>ON</td><td>0°*</td><td>OFF</td></tr>
+      <tr><td>Gas terdeteksi tanpa api</td><td>OFF</td><td>ON</td><td>0°</td><td>Lambat</td></tr>
+      <tr><td>Objek terdeteksi</td><td>OFF</td><td>OFF</td><td>0°</td><td>OFF</td></tr>
+      <tr><td>Semua aman dan ventilasi selesai</td><td>OFF</td><td>OFF</td><td>0°</td><td>OFF</td></tr>
+    </table>
+  </div>
+</div>
+</div>
+
+<div class="modal-overlay" id="settingsModal" onclick="if(event.target===this)closeSettings()"><div class="modal-box"><div class="modal-head"><h2>⚙️ Pengaturan Koneksi MQTT</h2><button class="modal-close" onclick="closeSettings()">✕</button></div><div class="modal-body"><p>Isi alamat broker MQTT yang sama dengan yang dipakai pada program ESP32. Pengaturan ini tersimpan di browser/perangkat ini.</p><label class="setting-label" for="brokerHost">Host broker</label><input class="setting-input" id="brokerHost" value="broker.emqx.io" autocomplete="off"><label class="setting-label" for="brokerPort">Port WebSocket Secure (WSS)</label><input class="setting-input" id="brokerPort" value="8084" inputmode="numeric"><label class="setting-label" for="brokerPath">Path WebSocket</label><input class="setting-input" id="brokerPath" value="/mqtt" autocomplete="off"><label class="setting-label" for="brokerUser">Username (kosongkan untuk broker publik)</label><input class="setting-input" id="brokerUser" autocomplete="username"><label class="setting-label" for="brokerPass">Password (kosongkan untuk broker publik)</label><input class="setting-input" id="brokerPass" type="password" autocomplete="current-password"><label class="setting-label" for="topicBase">Topic dasar (harus sama dengan program ESP32)</label><input class="setting-input" id="topicBase" value="smart-monitoring-kitchen/smk-72a9c4" autocomplete="off"><div class="setting-help">Konfigurasi awal menggunakan broker publik bersama untuk demonstrasi. Data dan perintah pada broker publik tidak bersifat privat. Untuk penerapan yang lebih aman, gunakan broker privat dengan akun dan TLS.</div><div class="setting-actions"><button class="setting-save" onclick="saveSettings()">Simpan &amp; Hubungkan</button><button class="setting-cancel" onclick="closeSettings()">Batal</button></div></div></div></div>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function setPill(id,on,onText,offText){const e=$(id);e.className='pill '+(on?'on':'off');e.textContent='● '+(on?onText:offText)}
+const DEFAULT_CFG={host:'broker.emqx.io',port:8084,path:'/mqtt',username:'',password:'',baseTopic:'smart-monitoring-kitchen/smk-72a9c4'};
+let cfg={...DEFAULT_CFG};let mqttClient=null;let deviceOnline=false;let statusKnown=false;let lastTelemetryAt=0;let lastData=null;
+function readSettings(){try{const saved=JSON.parse(localStorage.getItem('smk_mqtt_settings')||'{}');cfg={...DEFAULT_CFG,...saved};}catch(e){cfg={...DEFAULT_CFG};} $('brokerHost').value=cfg.host;$('brokerPort').value=cfg.port;$('brokerPath').value=cfg.path;$('brokerUser').value=cfg.username;$('brokerPass').value=cfg.password;$('topicBase').value=cfg.baseTopic;$('brokerInfo').textContent=cfg.host;$('topicInfo').textContent=cfg.baseTopic;}
+function setConnection(text,ok){$('connection').textContent=text;$('dot').style.background=ok?'var(--green)':'var(--red)';$('dot').style.boxShadow=ok?'0 0 12px var(--green)':'0 0 12px var(--red)';}
+function connectMQTT(){
+  if(typeof mqtt==='undefined'){setConnection('Library MQTT gagal dimuat',false);return;}
+  if(mqttClient){try{mqttClient.end(true);}catch(e){}}
+  setConnection('Menghubungkan ke broker...',false);
+  const url='wss://'+cfg.host+':'+Number(cfg.port)+(cfg.path.startsWith('/')?cfg.path:'/'+cfg.path);
+  const options={clientId:'SMK_WEB_'+Math.random().toString(16).slice(2,10),clean:true,connectTimeout:10000,reconnectPeriod:5000};
+  if(cfg.username)options.username=cfg.username;if(cfg.password)options.password=cfg.password;
+  mqttClient=mqtt.connect(url,options);
+  mqttClient.on('connect',()=>{setConnection('Broker terhubung • menunggu ESP32',false);mqttClient.subscribe(cfg.baseTopic+'/telemetry');mqttClient.subscribe(cfg.baseTopic+'/status');});
+  mqttClient.on('reconnect',()=>setConnection('Menyambungkan ulang...',false));
+  mqttClient.on('error',e=>setConnection('MQTT: '+(e.message||'koneksi gagal'),false));
+  mqttClient.on('close',()=>{if(!deviceOnline)setConnection('Broker terputus',false);});
+  mqttClient.on('message',(topic,payload)=>{
+    const message=payload.toString();
+    if(topic===cfg.baseTopic+'/status'){
+      deviceOnline=(message==='online');statusKnown=true;
+      setConnection(deviceOnline?'ESP32 Terhubung':'ESP32 Offline',deviceOnline);
+      return;
+    }
+    if(topic===cfg.baseTopic+'/telemetry'){
+      try{const d=JSON.parse(message);lastData=d;renderTelemetry(d);if(!statusKnown){lastTelemetryAt=Date.now();setConnection('Telemetry diterima • status menunggu',false);}else if(deviceOnline){lastTelemetryAt=Date.now();setConnection('ESP32 Terhubung',true);}}catch(e){console.warn('Telemetry tidak valid',e);}
+    }
+  });
+}
+function renderTelemetry(d){
+  $('gas').textContent=Number(d.gas_ppm||0).toLocaleString('id-ID');
+  const detail=d.detail||d.kondisi||'--';$('conditionText').textContent=detail;
+  $('object').textContent=d.objek?'ADA ORANG':'TIDAK ADA ORANG';
+  $('fan').textContent=d.fan?'ON':'OFF';$('pump').textContent=d.pompa?'ON':'OFF';
+  $('flame').textContent=d.api?'API TERDETEKSI':'TIDAK ADA API';
+  setPill('objectPill',!!d.objek,'Orang terdeteksi','Area kosong');
+  setPill('fanPill',!!d.fan,'Kipas aktif','Kipas mati');
+  setPill('pumpPill',!!d.pompa,'Pompa aktif','Pompa mati');
+  setPill('flamePill',!!d.api,'Api terdeteksi','Aman, tidak ada api');
+  if(d.api)$('flamePill').className='pill alert';
+  const c=$('condition');c.textContent=(d.kondisi||'Aman').toUpperCase();
+  c.className='status'+(d.kondisi==='Kebakaran'?' danger':d.kondisi==='Gas Bocor'?' warn':'');
+  $('gasbar').style.width=Math.min(100,Math.max(0,Number(d.gas_ppm||0)/5000*100))+'%';
+  $('gasnote').textContent=d.gas_bocor?'Peringatan: indikasi kebocoran gas terdeteksi':'Pemantauan kadar gas berjalan';
+  $('updated').textContent=new Date().toLocaleTimeString('id-ID');
+  $('servoStatus').textContent=(Number(d.servo)||0)+'°';$('buzzerStatus').textContent=d.buzzer||'OFF';$('modeStatus').textContent=d.mode||'AUTO';
+  $('manualModeLabel').textContent='MODE '+(d.mode||'AUTO');
+}
+function sendCommand(command){
+  if(!mqttClient||!mqttClient.connected){alert('Aplikasi belum terhubung ke broker MQTT. Periksa koneksi dan pengaturan broker.');return;}if(!deviceOnline){alert('ESP32 belum online. Pastikan ESP32 tersambung ke Wi-Fi router dan broker MQTT.');return;}
+  mqttClient.publish(cfg.baseTopic+'/command',command,{qos:0,retain:false},err=>{
+    if(err){alert('Perintah gagal dikirim: '+err.message);}else{$('manualModeLabel').textContent='PERINTAH '+command+' DIKIRIM';}
+  });
+}
+function openInfo(){$('infoModal').classList.add('show')}
+function closeInfo(){$('infoModal').classList.remove('show')}
+function openSettings(){readSettings();$('settingsModal').classList.add('show')}
+function closeSettings(){$('settingsModal').classList.remove('show')}
+function saveSettings(){
+  const host=$('brokerHost').value.trim();const port=Number($('brokerPort').value);const path=$('brokerPath').value.trim();const baseTopic=$('topicBase').value.trim();
+  if(!host||!Number.isInteger(port)||port<1||port>65535||!path||!baseTopic){alert('Host, port, path, dan topic harus diisi dengan benar.');return;}
+  cfg={host,port,path,username:$('brokerUser').value.trim(),password:$('brokerPass').value,baseTopic};
+  localStorage.setItem('smk_mqtt_settings',JSON.stringify(cfg));closeSettings();$('brokerInfo').textContent=cfg.host;$('topicInfo').textContent=cfg.baseTopic;connectMQTT();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeInfo();closeSettings();}});
+readSettings();connectMQTT();
+setInterval(()=>{if(lastTelemetryAt&&Date.now()-lastTelemetryAt>12000){deviceOnline=false;setConnection('Data ESP32 tidak diperbarui',false);}},3000);
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Service worker:',e)));}
+</script></body></html>
